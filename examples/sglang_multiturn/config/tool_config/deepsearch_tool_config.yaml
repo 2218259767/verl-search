@@ -1,0 +1,48 @@
+tools:
+  - class_name: "verl.tools.deepsearch_tools.DeepSearchNavigatorTool"
+    config:
+      type: native
+    tool_schema:
+      type: "function"
+      function:
+        name: "SearchNavigator.next_query"
+        description: >-
+          Decide whether to continue deep-search with new sub-queries or to complete.
+          Output status='continue' with search_queries, or status='complete'.
+        parameters:
+          type: "object"
+          properties:
+            status:
+              type: "string"
+              description: "Either 'continue' or 'complete'."
+            search_queries:
+              type: "string"
+              description: "Up to 3 sub-queries separated by '//'."
+          required: ["status"]
+
+  - class_name: "verl.tools.deepsearch_tools.DeepSearchWebTool"
+    config:
+      type: native
+      search_engine:
+        search_engine_type: "google"       # or "bing", etc.
+        api_config: {}                     # fill in your API keys / endpoints
+        max_chars_per_page: 8000
+      compress:
+        method: "chunk_filtering"          # set to null to disable compression
+        chunk_char_limit: 500
+        model: "your-compress-model"       # e.g. gpt-4o-mini
+        api_key: "your-api-key"
+        base_url: "https://api.openai.com/v1"
+        verbose: false
+    tool_schema:
+      type: "function"
+      function:
+        name: "Web.search"
+        description: "Execute a web search query and return compressed results."
+        parameters:
+          type: "object"
+          properties:
+            query:
+              type: "string"
+              description: "The search query."
+          required: ["query"]

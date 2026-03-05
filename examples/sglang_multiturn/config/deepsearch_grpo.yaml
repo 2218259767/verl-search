@@ -1,0 +1,44 @@
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  max_prompt_length: 2048
+  max_response_length: 8192
+  train_batch_size: 64
+  return_raw_chat: True
+  # path: "your_dataset_path"          # fill in your dataset path
+  # train_split: "train"
+  # val_split: "test"
+
+actor_rollout_ref:
+  hybrid_engine: True
+  model:
+    path: "your_model_path"             # fill in your base model path
+  rollout:
+    name: sglang
+    prompt_length: ${data.max_prompt_length}
+    response_length: ${data.max_response_length}
+    temperature: 0.7
+    top_p: 0.9
+
+    multi_turn:
+      enable: True
+      max_assistant_turns: 6
+      max_user_turns: 6
+      max_tool_response_length: 2048
+      tool_response_truncate_side: middle
+      tool_config_path: examples/sglang_multiturn/config/tool_config/deepsearch_tool_config.yaml
+      format: xml
+
+    agent:
+      default_agent_loop: deepsearch_agent
+
+    # DeepSearch-specific configuration
+    deepsearch:
+      user_language: "Chinese"
+      max_parallel_queries: 3
